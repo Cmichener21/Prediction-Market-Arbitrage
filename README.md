@@ -1,99 +1,55 @@
-# [App name]
+# Prediction Market Arbitrage Analyzer
 
-MSF 8615 Derivatives, Villanova University · Team: [names]
+MSF 8615 Derivatives, Villanova University | David Link and Colin Michener
 
-**Live app:** [Streamlit link, once deployed]
-
-> **Using this template.** On this page, click **Use this template → Create a new repository**
-> (one per team), then invite your teammates. Work in that new repository, not here: a Codespace
-> opened on the template itself saves your commits as a fork of the template, which is public.
-> Then replace every [bracketed] placeholder below and delete this note.
+Live app: add deployed Streamlit URL before submission.
 
 ## The question
-[One or two sentences: what decision, calculation, or risk does the app help a user understand?]
+Can related binary event contracts generate a positive minimum economic profit after executable prices, transaction fees, financing opportunity cost, and settlement risk? This is an educational scenario analyzer, not a live scanner or trading tool.
 
 ## Inputs and outputs
-- **Inputs:** [what the user enters or uploads]
-- **Outputs:** [numbers, charts, and what they mean]
+Choose a cross-venue YES/NO pair, exhaustive Fed decision set, or nested BTC thresholds. Enter each bid/ask in cents, a fee coefficient in percent, number of complete sets, annual continuous rate and months to common settlement. Toggle settlement agreement for cross-venue pairs. The app reports midpoint gap, gross executable edge, conditional economic edge per set, dollar cost breakdown, and payoff/cash profit/economic profit for every modeled state. All legs are purchases; no short-sale strategy is modeled.
 
-## Data
-[Where each file in `data/` comes from, when it was saved, and what is observed versus assumed.]
-
-| File in `data/` | Source | Date and time saved | Terms of use: can it be public? |
+## Data and privacy
+| File | Source | Date | Permission |
 |---|---|---|---|
-| | | | |
+| data/scenarios_2026-12-07.csv | Synthetic examples based on our presentation's illustrative asks and fee coefficients; hypothetical bids demonstrate spread | 2026-12-07, creation date, not a market timestamp | Synthetic data may be published |
 
-- Save market data as dated files, for example `cboe_spx-options_2026-10-20.csv`, and show the date
-  on screen.
-- Licensed data (Bloomberg, FactSet, Risk.net, WRDS, ...) does not go into a public repository or
-  into AI tools. Keep it in `data/licensed/` (ignored by git) and run your code on it yourself.
-- Hypothetical inputs and stress scenarios are fine. Label them as such.
+No observed prices, live API, private data, licensed data, personal financial inputs or credentials are required. User-entered numbers are hypothetical; do not enter sensitive information. No custom persistent storage or external market-data calls. Streamlit hosting may process ordinary service telemetry. Review repository and screenshots before publication. Do not commit class materials or licensed data. Fee coefficients 7% and 4% are scenario parameters, not verified current venue schedules.
 
 ## Method
-[Formulas and model assumptions, in plain English. Cite the textbook section.]
+Conceptual reference: Hull, Options, Futures, and Other Derivatives, 11th ed., Ch. 5 (no-arbitrage and cost of carry); cash-or-nothing binary payoff and payoff replication. The formulas are derived from cash flows.
 
-## Tests
-Run `pytest`. Each test compares the code with a number checked independently:
-- `tests/test_pricing.py`: Black-Scholes prices match Hull's Chapter 15 example; put-call parity holds.
+For each purchased leg i, bid b_i and ask a_i are dollars per $1 contract, f_i is the dimensionless fee coefficient, N is the integer number of complete sets, r is annual continuously compounded rate (decimal), T is years (months/12).
 
-The agent skill in `.agents/skills/check-the-numbers/` tells coding agents how to add checks like these.
+- Midpoint premium M = N × sum((b_i + a_i)/2).
+- Executable premium A = N × sum(a_i). Spread drag = A − M; don't subtract it twice.
+- Simplified unrounded upfront fee F = N × sum(f_i × a_i × (1 − a_i)).
+- Upfront cash C = A + F; foregone interest = C × (exp(rT) − 1).
+- State payoff = N × sum(binary payouts). Cash profit = payoff − C. Economic profit = payoff − C × exp(rT).
+- Compatible settlement minimum payoff is N dollars for all three strategies. Conditional edge = N − C × exp(rT). Nested contracts may pay 2N; mismatched cross-venue contracts may pay zero.
+- Two-state adverse mismatch stress (payout N or zero): break-even mismatch probability = 1 − C × exp(rT)/N when normal edge is positive. No probabilities are estimated.
+
+At positive interest rates, a riskless dollar due at T is worth exp(−rT) today, not exactly $1. Midpoint inconsistencies alone do not establish arbitrage.
+
+## Tests and independent verification
+Run python -m pytest -q. See [VERIFICATION.md](VERIFICATION.md) for arithmetic benchmarks, boundaries and the checks students must reproduce independently. Automated pricing tests passed in the AI build environment, not evidence of student verification or actual venue agreement. Tolerances are documented.
 
 ## How to run
-In a GitHub Codespace, or in VS Code on your laptop (first follow
-[`docs/local-setup.md`](docs/local-setup.md); this also works where Codespaces are blocked):
-```
-pip install -r requirements.txt
-pytest
-streamlit run app.py
-```
-New to Streamlit? [`docs/streamlit.md`](docs/streamlit.md) explains how an app works (the script
-reruns from top to bottom on every click), with caching, layout and deployment.
+    python -m pip install -r requirements.txt
+    python -m pytest -q
+    streamlit run app.py
+
+Deploy on Streamlit Community Cloud from main, entry point app.py.
 
 ## Limitations
-[What the app cannot tell you. Which inputs are scenarios rather than observed prices?]
+Assumes full execution at asks, binary payout, common settlement time, sufficient depth, no additional costs and no exchange default. Fee rounding, differing fee tiers, partial fills, transfers and disputes are not modeled in detail. Identical settlement is a user assumption, not a verified fact. Stress analysis is not a forecast. Buy-only strategy: negative edge does not rule out all arbitrage. Zero-cost inputs are mathematical boundaries. Midpoints are not physical probabilities.
 
 ## AI use
-[Short summary. Details in `AI_LOG.md`.]
+ChatGPT assisted with planning, code, tests and draft documentation. Actual student verification, critic findings and examiner practice must be recorded in AI_LOG.md.
 
-## Team contributions
-| Name | GitHub username | Main contributions |
+## Team contributions (complete with actual work before submission)
+| Member | GitHub username | Contribution and own commit URL |
 |---|---|---|
-| | | |
-
----
-
-## Project objective: explain and verify
-The team can explain what the app computes, why the method fits the question, and how each
-displayed number was verified, and every member presents part of the group demo. The team is
-responsible for the output, whoever or whatever wrote the code. The evidence: tests against
-independent numbers (`tests/`) and `AI_LOG.md` (AI use, the critic's review, examiner practice),
-scored against [`RUBRIC.md`](RUBRIC.md). Every member also makes at least one commit under their
-own GitHub account (criterion 7).
-
-## Files in this repository
-| File | Who uses it | What it is for |
-|---|---|---|
-| `README.md` | You | This page: the question, data, method, checks, limitations and team |
-| `AI_LOG.md` | You | How you used AI, the critic's findings and your fixes, and examiner practice |
-| `RUBRIC.md` | You read it | How the app is graded |
-| `AGENTS.md` | The agent | Standing rules it reads every session. Add a rule when it repeats a mistake |
-| `PLAN.md` | The agent | Notes on the current task, so a new session can pick up where the last one stopped |
-| `app.py`, `pricing.py`, `tests/`, `data/` | Code | The page, the formulas, the checks, the dated data files |
-| `docs/` | You, when needed | Guides: [laptop setup](docs/local-setup.md), [coding agents](docs/agent-setup.md), [Streamlit](docs/streamlit.md), [git as a team](docs/git-and-teamwork.md) |
-
-To read a `.md` file with its formatting: on github.com, click it. In a Codespace, right-click it
-and choose **Open Preview** (Ctrl+Shift+V).
-
-## Working with agents
-Set up the agent you want with [`docs/agent-setup.md`](docs/agent-setup.md): GitHub Copilot (free
-for students), Antigravity CLI, Codex or Claude Code. All of them read `AGENTS.md`. Use each tool's
-built-in plan mode to plan a step. Two review helpers live in `.github/agents/`:
-- `critic`: adversarial review in a new session; cannot edit files; findings go in `AI_LOG.md`
-- `examiner`: asks practice questions for the group demo and scores them against `RUBRIC.md`
-
-In Copilot, pick them from the agent menu. In other tools, start a new session and ask the agent
-to read the file and follow it (`docs/agent-setup.md` has the prompt).
-
-## Working as a team
-See [`docs/git-and-teamwork.md`](docs/git-and-teamwork.md): pull before you start, one owner per
-file, push when a piece of work is done, and what to do when git reports a merge conflict.
+| David Link | Pending | Pending |
+| Colin Michener | Cmichener21 | Pending |
