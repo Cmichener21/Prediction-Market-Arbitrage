@@ -1,0 +1,8 @@
+mode,label,bid_cents,ask_cents,fee_percent
+Cross-venue YES / NO,Venue A YES,38,40,7
+Cross-venue YES / NO,Venue B NO,53,55,4
+Complete set: Fed decision,Cut YES,38,40,7
+Complete set: Fed decision,Hold YES,33,35,7
+Complete set: Fed decision,Hike YES,18,20,7
+Nested Bitcoin thresholds,BTC above $100k YES,53,55,7
+Nested Bitcoin thresholds,BTC above $105k NO,40,42,7
