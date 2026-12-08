@@ -2,7 +2,7 @@
 
 MSF 8615 Derivatives, Villanova University | David Link and Colin Michener
 
-Live app: add deployed Streamlit URL before submission.
+**Live app:** [Prediction Market Arbitrage Analyzer](https://prediction-market-arbitrage.streamlit.app/)
 
 ## The question
 Can related binary event contracts generate a positive minimum economic profit after executable prices, transaction fees, financing opportunity cost, and settlement risk? This is an educational scenario analyzer, not a live scanner or trading tool.
@@ -33,7 +33,7 @@ For each purchased leg i, bid b_i and ask a_i are dollars per $1 contract, f_i i
 At positive interest rates, a riskless dollar due at T is worth exp(−rT) today, not exactly $1. Midpoint inconsistencies alone do not establish arbitrage.
 
 ## Tests and independent verification
-Run python -m pytest -q. See [VERIFICATION.md](VERIFICATION.md) for arithmetic benchmarks, boundaries and the checks students must reproduce independently. Automated pricing tests passed in the AI build environment, not evidence of student verification or actual venue agreement. Tolerances are documented.
+Run python -m pytest -q. See [VERIFICATION.md](VERIFICATION.md) for arithmetic benchmarks, boundaries and the checks students must reproduce independently. The initial app passed automated pricing tests locally and in GitHub Actions. Colin supplied screenshots of the deployed default, settlement mismatch, Fed and Bitcoin scenarios; displayed results were checked against arithmetic by ChatGPT. These checks do not substitute for independent student verification or actual venue agreement. Tolerances are documented.
 
 ## How to run
     python -m pip install -r requirements.txt
