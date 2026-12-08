@@ -34,3 +34,66 @@ AI-drafted references, not claims that students completed independent checks. Ea
 | | | | | |
 
 AI build environment: 22 pricing tests passed December 7, 2026. Hosted UI and GitHub test run must be checked separately. No separate critic or examiner session has occurred yet.
+Colin Michener: Excel Verification (December 7, 2026)
+
+I reproduced the cross-platform arbitrage calculations in Excel using the same hypothetical inputs as the Streamlit app and AI-assisted spreadsheet formulas, without using the Python pricing engine.
+
+Calculation
+
+Excel result ($)
+
+App result ($)
+
+Total payout
+
+100.00
+
+100.00
+
+Premium cost
+
+95.00
+
+95.00
+
+Gross profit
+
+5.00
+
+5.00
+
+YES fees
+
+1.68
+
+1.68
+
+NO fees
+
+0.99
+
+0.99
+
+Upfront cost
+
+97.67
+
+97.67
+
+Cost of carry
+
+1.973065
+
+1.973065
+
+Net economic profit
+
+0.356935
+
+0.356935
+
+Worst-case settlement loss
+
+-99.643065
+
+-99.643065
