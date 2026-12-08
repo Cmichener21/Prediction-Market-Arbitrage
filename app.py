@@ -1,5 +1,6 @@
 from pathlib import Path
 import pandas as pd
+import altair as alt
 import streamlit as st
 from pricing import Leg, analyze
 
@@ -52,6 +53,40 @@ except ValueError as exc:
 def money(x): return ('$' if x >= 0 else '-$') + f'{abs(x):,.2f}'
 def cents(x): return f'{100*x/quantity:+.3f}¢'
 
+def signed_bar_chart(data, category, value, title, height, digits):
+    """Display a zero-based, ordered chart with signed labels and independent scales."""
+    data = data.copy()
+    data['Sign'] = data[value].map(lambda x: 'Profit' if x >= 0 else 'Loss')
+    data['Label'] = data[value].map(lambda x: f'{x:+,.{digits}f}')
+    order = data[category].tolist()
+    low = min(0.0, float(data[value].min()))
+    high = max(0.0, float(data[value].max()))
+    span = max(high - low, 0.01)
+    # Space for labels at the end of each bar, including negative bars.
+    domain = [low - 0.22 * span if low < 0 else 0, high + 0.25 * span]
+    base = alt.Chart(data).encode(
+        y=alt.Y(f'{category}:N', sort=order, title=None,
+                axis=alt.Axis(labelLimit=280, labelFontSize=12)),
+        x=alt.X(f'{value}:Q', title=title,
+                scale=alt.Scale(domain=domain, zero=True)),
+        tooltip=[alt.Tooltip(f'{category}:N'),
+                 alt.Tooltip(f'{value}:Q', format=f',.{digits}f')]
+    )
+    bars = base.mark_bar(size=24, cornerRadiusEnd=3).encode(
+        color=alt.Color('Sign:N', scale=alt.Scale(
+            domain=['Profit', 'Loss'], range=['#15803d', '#b91c1c']),
+            legend=None)
+    )
+    positive = base.transform_filter(alt.datum.Sign == 'Profit').mark_text(
+        align='left', dx=5, fontSize=12).encode(text='Label:N')
+    negative = base.transform_filter(alt.datum.Sign == 'Loss').mark_text(
+        align='right', dx=-5, fontSize=12).encode(text='Label:N')
+    zero = alt.Chart(pd.DataFrame({'Zero': [0]})).mark_rule(
+        color='#64748b', strokeWidth=1).encode(x='Zero:Q')
+    st.altair_chart((bars + zero + positive + negative).properties(height=height),
+                    use_container_width=True)
+
+
 st.divider()
 st.subheader('Does the edge survive?')
 cols = st.columns(4)
@@ -73,13 +108,13 @@ with left:
     st.subheader('From quoted gap to net edge')
     steps = pd.DataFrame({'Stage':['Midpoint gap','After crossing spread','After fees','After opportunity cost'],
         'Cents per set':[100*x/quantity for x in [r['midpoint_edge'],r['gross'],r['gross']-r['fee'],r['conditional_net']]]})
-    st.bar_chart(steps.set_index('Stage'), horizontal=True)
+    signed_bar_chart(steps, 'Stage', 'Cents per set', 'Cents per set', 225, 3)
     st.dataframe(pd.DataFrame({'Component':['Premium at asks','Modeled fees','Upfront cash paid','Foregone interest','Future value of cash paid'], 'Total ($)':[r[k] for k in ['premium','fee','cash','carry','future_cost']]}).style.format({'Total ($)':'{:.4f}'}), hide_index=True, use_container_width=True)
 with right:
     st.subheader('Settlement scenario analysis')
     df = pd.DataFrame(r['rows'], columns=['Outcome','Payoff ($)','Cash P&L ($)','Economic P&L ($)'])
     st.dataframe(df.style.format({c:'{:.4f}' for c in df.columns[1:]}),hide_index=True,use_container_width=True)
-    st.bar_chart(df.set_index('Outcome')['Economic P&L ($)'])
+    signed_bar_chart(df, 'Outcome', 'Economic P&L ($)', 'Economic P&L (USD)', 225, 2)
     st.caption('Cash P&L subtracts premiums and fees. Economic P&L also subtracts the foregone interest.')
     if not matched and r['conditional_net'] > 0:
         st.write(f"Adverse mismatch break-even probability: **{100*r['mismatch_break_even']:.3f}%**")
